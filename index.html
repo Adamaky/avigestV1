@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AviGest Cloud - AgroVentures</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background-color: #f4f7f6; color: #333; }
+        header { background-color: #2c3e50; color: white; padding: 15px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        main { padding: 20px; padding-bottom: 100px; text-align: center; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: left; margin-top: 15px; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .bottom-nav button { background: none; border: none; font-size: 12px; color: #7f8c8d; cursor: pointer; }
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .btn-green { background-color: #27ae60; color: white; border: none; padding: 16px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 16px; margin-top: 15px; cursor: pointer; transition: 0.3s; }
+        .btn-green:active { background-color: #1e8449; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 style="margin:0; font-size: 22px;">AviGest Cloud</h1>
+        <div id="status" style="font-size: 12px; color: #2ecc71; margin-top: 5px;">● Système prêt pour transfert</div>
+    </header>
+
+    <main id="app-container">
+        </main>
+
+    <nav class="bottom-nav">
+        <button onclick="chargerModule('accueil')">🏠<br>Accueil</button>
+        <button onclick="chargerModule('saisie')">📝<br>Saisie</button>
+        <button onclick="chargerModule('finance')">💰<br>Finances</button>
+        <button onclick="chargerModule('gestion')">⚙️<br>Gestion</button>
+    </nav>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION : COLLE TON LIEN ICI
+        // ==========================================
+        const URL_API = "https://script.google.com/macros/s/AKfycbzS_OYuTd99UCd3DV8oTYmRkQbiXquoIDj2VlAUkoMNts8cr7WV7N5zyS4NtPxEY0eDtw/exec"; 
+
+        window.chargerModule = function(nomDuModule) {
+            const conteneur = document.getElementById('app-container');
+
+            if (nomDuModule === 'accueil') {
+                conteneur.innerHTML = `
+                    <h2>Tableau de Bord</h2>
+                    <div class="card" style="border-left: 6px solid #1abc9c;">
+                        <h3 style="margin:0; color:#1abc9c;">Bande : Juin 2026</h3>
+                        <p>Effectif : 1100 sujets</p>
+                        <p style="font-size: 13px; color: #7f8c8d;">Statut : Connecté au Cloud ✅</p>
+                    </div>
+                `;
+            } 
+            
+            else if (nomDuModule === 'saisie') {
+                conteneur.innerHTML = `
+                    <h2>Saisie Terrain</h2>
+                    <div class="card">
+                        <label>Produit ou Opération</label>
+                        <input type="text" id="op-nom" placeholder="Ex: Charbon, Gumboro, Aliment...">
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <div style="flex: 1;">
+                                <label>Unité</label>
+                                <select id="op-unite">
+                                    <option value="Sac">Sac</option>
+                                    <option value="Flacon">Flacon</option>
+                                    <option value="Litre">Litre</option>
+                                    <option value="Sachet">Sachet</option>
+                                    <option value="Sujet">Sujet (Mortalité)</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label>Quantité</label>
+                                <input type="number" id="op-qte" placeholder="0">
+                            </div>
+                        </div>
+
+                        <button class="btn-green" id="btn-envoi" onclick="transférerDonnées()">🚀 Enregistrer au Cloud</button>
+                    </div>
+                `;
+            } 
+
+            else if (nomDuModule === 'finance') {
+                conteneur.innerHTML = `<h2>Suivi des Coûts</h2><div class="card"><p>Les données saisies par les agents apparaissent dans ton Google Sheets pour valorisation financière.</p></div>`;
+            }
+        };
+
+        async function transférerDonnées() {
+            const nom = document.getElementById('op-nom').value;
+            const qte = document.getElementById('op-qte').value;
+            const unite = document.getElementById('op-unite').value;
+            const btn = document.getElementById('btn-envoi');
+
+            if(!nom || !qte) { alert("⚠️ Attention : Remplis le produit et la quantité !"); return; }
+
+            // Effet visuel de chargement
+            btn.innerText = "⏳ Transfert vers Google Sheets...";
+            btn.style.backgroundColor = "#95a5a6";
+            btn.disabled = true;
+
+            const payload = { item: nom, quantite: qte, unite: unite };
+
+            try {
+                // Envoi réel vers le Cloud
+                await fetch(URL_API, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify(payload)
+                });
+                
+                alert("✅ BRAVO ! La donnée a été enregistrée avec succès.");
+                // Reset du formulaire
+                document.getElementById('op-nom').value = "";
+                document.getElementById('op-qte').value = "";
+            } catch (e) {
+                alert("❌ Erreur de connexion. Vérifie ton internet.");
+            } finally {
+                btn.innerText = "🚀 Enregistrer au Cloud";
+                btn.style.backgroundColor = "#27ae60";
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = () => chargerModule('accueil');
+    </script>
+</body>
+</html>
